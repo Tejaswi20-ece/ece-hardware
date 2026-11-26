@@ -1,0 +1,22 @@
+void setup() {
+  pinMode(13, OUTPUT); // Red LED
+  pinMode(12, OUTPUT); // Yellow LED
+  pinMode(11, OUTPUT); // Green LED
+}
+
+void loop() {
+  // Green ON for 3 seconds
+  digitalWrite(11, HIGH);
+  delay(3000);
+  digitalWrite(11, LOW);
+
+  // Yellow ON for 1 second
+  digitalWrite(12, HIGH);
+  delay(1000);
+  digitalWrite(12, LOW);
+
+  // Red ON for 3 seconds
+  digitalWrite(13, HIGH);
+  delay(3000);
+  digitalWrite(13, LOW);
+}
