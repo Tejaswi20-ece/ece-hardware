@@ -1,0 +1,52 @@
+const int sensorPin = A0;   // Crash impact simulator (Potentiometer)
+const int cancelBtn = 2;    // False alarm cancel button
+const int buzzerPin = 8;    // Alarm buzzer (Piezo)
+const int ledPin = 13;      // Emergency Red LED
+
+void setup() {
+  Serial.begin(9600);               // Starts the Serial Monitor screen
+  pinMode(cancelBtn, INPUT_PULLUP); // Button reads LOW when pressed
+  pinMode(buzzerPin, OUTPUT);
+  pinMode(ledPin, OUTPUT);
+  Serial.println("System Armed: Monitoring vehicle...");
+}
+
+void loop() {
+  int impactValue = analogRead(sensorPin); // Reads knob (0 to 1023)
+
+  // If impact crosses 600, trigger accident warning!
+  if (impactValue > 600) {
+    Serial.println("CRASH DETECTED! Press button within 5s to cancel...");
+    bool cancelled = false;
+
+    // 5-second countdown (50 checks x 100ms = 5 seconds)
+    for (int i = 0; i < 50; i++) {
+      digitalWrite(ledPin, HIGH);
+      tone(buzzerPin, 1000); // Beep alarm
+      
+      if (digitalRead(cancelBtn) == LOW) { // Driver pressed cancel!
+        cancelled = true;
+        break;
+      }
+      delay(100);
+    }
+
+    noTone(buzzerPin); // Stop buzzer
+
+    if (cancelled) {
+      digitalWrite(ledPin, LOW);
+      Serial.println("Alert Cancelled by Driver. Resuming...");
+      delay(3000); // Wait 3s so you can turn the knob back down
+    } else {
+      // No button pressed -> Send Emergency SMS!
+      Serial.println("EMERGENCY SMS SENT TO AMBULANCE & FAMILY!");
+      Serial.println("Location: https://google.com");
+      while (true) { // Keep Red LED flashing until reset
+        digitalWrite(ledPin, HIGH);
+        delay(300);
+        digitalWrite(ledPin, LOW);
+        delay(300);
+      }
+    }
+  }
+}
