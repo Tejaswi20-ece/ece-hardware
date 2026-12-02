@@ -1,0 +1,63 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+LiquidCrystal_I2C lcd(0x27, 16, 2); // 16x2 LCD screen
+
+const int tdsPin = A0;     // Water purity knob
+const int solarPin = A1;   // Solar voltage knob
+const int relayPin = 7;    // Pump + UV Relay
+const int greenLed = 13;   // Safe light
+const int redLed = 12;     // Warning light
+
+void setup() {
+  lcd.init();
+  lcd.backlight();
+  
+  pinMode(relayPin, OUTPUT);
+  pinMode(greenLed, OUTPUT);
+  pinMode(redLed, OUTPUT);
+
+  lcd.setCursor(0, 0);
+  lcd.print("Solar Purifier");
+  lcd.setCursor(0, 1);
+  lcd.print("Starting...");
+  delay(1500);
+  lcd.clear();
+}
+
+void loop() {
+  // Convert knob readings to ppm (0-1000) and Volts (0-12V)
+  int tdsValue = map(analogRead(tdsPin), 0, 1023, 0, 1000);
+  float solarVolt = analogRead(solarPin) * (12.0 / 1023.0);
+
+  // Top line of LCD: Live readings
+  lcd.setCursor(0, 0);
+  lcd.print("TDS:");
+  lcd.print(tdsValue);
+  lcd.print("ppm ");
+  lcd.print(solarVolt, 1);
+  lcd.print("V  ");
+
+  // Bottom line of LCD: Automatic decision
+  lcd.setCursor(0, 1);
+  if (solarVolt < 6.0) {
+    digitalWrite(relayPin, LOW);
+    digitalWrite(greenLed, LOW);
+    digitalWrite(redLed, HIGH);
+    lcd.print("LOW SOLAR PWR!  ");
+  } 
+  else if (tdsValue <= 300) {
+    digitalWrite(relayPin, HIGH);
+    digitalWrite(greenLed, HIGH);
+    digitalWrite(redLed, LOW);
+    lcd.print("SAFE - PUMP ON  ");
+  } 
+  else {
+    digitalWrite(relayPin, LOW);
+    digitalWrite(greenLed, LOW);
+    digitalWrite(redLed, HIGH);
+    lcd.print("DIRTY - BLOCKED ");
+  }
+
+  delay(200);
+}
